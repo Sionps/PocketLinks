@@ -1,72 +1,89 @@
-version: "3.8"
+# Production-like local stack. Secrets come from ./.env (copy .env.example).
+# Only the frontend is published; the API and DB stay on the internal network.
+x-db-url: &db_url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
 
 services:
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile.frontend
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
     ports:
-      - "3000:3000"
-    env_file:
-      - ./frontend/.env
+      - "127.0.0.1:5432:5432" # loopback only, for `bun run dev` on the host
     volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    command: ["bun", "dev"]
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+
+  # One-shot job: apply Prisma migrations before the API starts.
+  migrate:
+    build:
+      context: ./core-backend
+      dockerfile: Dockerfile.core
+      target: build
+    command: ["bunx", "prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: *db_url
     depends_on:
-      - core-backend
-    networks:
-      - pgnetwork
+      postgres:
+        condition: service_healthy
+    networks: [backend]
 
   core-backend:
     build:
       context: ./core-backend
       dockerfile: Dockerfile.core
-    ports:
-      - "4000:4000"
-    env_file:
-      - ./core-backend/.env
-    volumes:
-      - ./core-backend:/app
-    command: ["bun", "run", "--watch", "src/server.ts"]
-    networks:
-      - pgnetwork
-
-  postgres:
-    image: postgres:16
-    container_name: postgres_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
-      POSTGRES_DB: mydb
+      DATABASE_URL: *db_url
+      DATABASE_SSL: "false"
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set in .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set in .env}
+      PORT: "4000"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [backend, frontend]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+      args:
+        BACKEND_URL: http://core-backend:4000
+    restart: unless-stopped
     ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - pgnetwork
+      - "3000:3000"
+    read_only: true
+    tmpfs: [/app/.next/cache]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on: [core-backend]
+    networks: [frontend]
 
   pgadmin:
-    image: dpage/pgadmin4:latest
-    container_name: pgadmin
-    restart: unless-stopped
+    profiles: [tools] # opt-in: docker compose --profile tools up
+    image: dpage/pgadmin4:9
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?set in .env}
     ports:
-      - "5050:80"
-    volumes:
-      - pgadmin_data:/var/lib/pgadmin
-    depends_on:
-      - postgres
-    networks:
-      - pgnetwork
+      - "127.0.0.1:5050:80"
+    depends_on: [postgres]
+    networks: [backend]
 
 volumes:
   postgres_data:
-  pgadmin_data:
 
 networks:
-  pgnetwork:
-    driver: bridge
+  frontend:
+  backend: # frontend container has no route to Postgres

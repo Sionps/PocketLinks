@@ -31,11 +31,12 @@ bunx prisma studio
 ### Docker (from project root)
 
 ```bash
-# Start all services (backend on :4000, postgres, pgadmin on :5050)
-docker compose up -d
-
-# Rebuild after Dockerfile changes
+# Production-like stack: postgres → migrate (one-shot) → core-backend → frontend on :3000
+# Needs ./.env (copy .env.example). No hot reload; for dev run `bun run dev` in each app.
 docker compose up -d --build
+
+# Optional pgAdmin on 127.0.0.1:5050
+docker compose --profile tools up -d pgadmin
 
 # View backend logs
 docker compose logs -f core-backend

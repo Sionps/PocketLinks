@@ -1,14 +1,24 @@
-FROM oven/bun:latest
-
+# syntax=docker/dockerfile:1
+# Pinned base image: reproducible builds, and Dependabot proposes upgrades.
+FROM oven/bun:1.3.2-alpine AS deps
 WORKDIR /app
-
 COPY package.json bun.lock ./
-RUN bun install
+RUN bun install --frozen-lockfile
 
+# Full toolchain (prisma CLI included). Also used by the compose `migrate` job.
+FROM deps AS build
 COPY . .
-
 RUN bunx prisma generate
 
+# Runtime: production deps only, non-root user, no build tooling.
+FROM oven/bun:1.3.2-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json bun.lock ./
+# apk upgrade pulls OS security fixes newer than the base image tag.
+RUN apk upgrade --no-cache && bun install --frozen-lockfile --production && rm -rf /root/.bun/install/cache
+COPY --from=build /app/generated ./generated
+COPY src ./src
+USER bun
 EXPOSE 4000
-
-CMD ["bun", "run", "src/server.ts"]
+CMD ["bun", "src/server.ts"]
