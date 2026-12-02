@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: ["bun", "dev"]
+    depends_on:
+      - core-backend
+    networks:
+      - pgnetwork
+
+  core-backend:
+    build:
+      context: ./core-backend
+      dockerfile: Dockerfile.core
+    ports:
+      - "4000:4000"
+    env_file:
+      - ./core-backend/.env
+    volumes:
+      - ./core-backend:/app
+    command: ["bun", "run", "--watch", "src/server.ts"]
+    networks:
+      - pgnetwork
+
+  postgres:
+    image: postgres:16
+    container_name: postgres_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: mydb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pgnetwork
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - pgnetwork
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+networks:
+  pgnetwork:
+    driver: bridge
