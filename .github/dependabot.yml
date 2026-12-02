@@ -1,14 +1,19 @@
 version: 2
+# Grouped so each ecosystem opens one PR a week instead of one per package.
 updates:
   - package-ecosystem: bun
     directory: /core-backend
     schedule: { interval: weekly }
+    groups: { backend: { patterns: ["*"] } }
   - package-ecosystem: bun
     directory: /frontend
     schedule: { interval: weekly }
+    groups: { frontend: { patterns: ["*"] } }
   - package-ecosystem: docker
     directories: [/core-backend, /frontend]
     schedule: { interval: weekly }
+    groups: { docker: { patterns: ["*"] } }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups: { actions: { patterns: ["*"] } }
