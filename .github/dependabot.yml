@@ -5,10 +5,14 @@ updates:
     directory: /core-backend
     schedule: { interval: weekly }
     groups: { backend: { patterns: ["*"] } }
+    # Majors (Next, Tailwind, TypeScript...) need code changes: upgrade them by hand.
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: bun
     directory: /frontend
     schedule: { interval: weekly }
     groups: { frontend: { patterns: ["*"] } }
+    # Majors (Next, Tailwind, TypeScript...) need code changes: upgrade them by hand.
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: docker
     directories: [/core-backend, /frontend]
     schedule: { interval: weekly }
