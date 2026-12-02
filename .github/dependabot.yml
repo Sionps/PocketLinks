@@ -17,6 +17,8 @@ updates:
     directories: [/core-backend, /frontend]
     schedule: { interval: weekly }
     groups: { docker: { patterns: ["*"] } }
+    # Stay on Node LTS lines; move between them by hand.
+    ignore: [{ dependency-name: "node", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

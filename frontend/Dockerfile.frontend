@@ -12,7 +12,7 @@ ENV BACKEND_URL=$BACKEND_URL NEXT_PUBLIC_API_URL=/api NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
 # Standalone output: only the files the server needs, run as the non-root `node` user.
-FROM node:25-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 # OS security fixes; drop npm/npx/corepack, which the server never uses (and which ship their own CVEs).
