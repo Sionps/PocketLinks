@@ -13,11 +13,11 @@
     "@prisma/client": "^7.2.0",
     "dotenv": "^17.2.3",
     "elysia": "latest",
-    "pg": "^8.16.3"
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",
-    "@types/pg": "^8.16.0",
+    "@types/pg": "^8.23.1",
     "bun-types": "latest",
     "prisma": "^7.2.0"
   },
