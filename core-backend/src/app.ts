@@ -15,3 +15,6 @@ export const app = new Elysia()
   .use(authController)
   .use(tagController)
   .use(linkController);
+
+// Vercel picks src/app.ts as the Elysia entrypoint and needs a default export.
+export default app;
