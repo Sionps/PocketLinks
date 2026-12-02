@@ -31,6 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read # upload-sarif reads the run metadata
       security-events: write # upload Trivy results to the Security tab
     strategy:
       fail-fast: false
@@ -68,7 +69,8 @@ jobs:
           format: sarif
           output: trivy-${{ matrix.service }}.sarif
       - uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
-        if: always() && hashFiles(format('trivy-{0}.sarif', matrix.service)) != ''
+        # Code scanning is free on public repos only; private repos still get the CRITICAL gate above.
+        if: always() && !github.event.repository.private && hashFiles(format('trivy-{0}.sarif', matrix.service)) != ''
         with:
           sarif_file: trivy-${{ matrix.service }}.sarif
           category: trivy-${{ matrix.service }}
