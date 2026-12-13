@@ -10,6 +10,7 @@ import { AddLinkModal } from "@/components/panels/AddLinkModal";
 import { EditLinkModal } from "@/components/panels/EditLinkModal";
 import { TagModal } from "@/components/panels/TagModal";
 import { TagData } from "@/lib/types";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useRouter } from "next/navigation";
 
 const PocketGraph = dynamic(
@@ -51,8 +52,8 @@ export default function AppPage() {
 
   if (isCheckingAuth) {
     return (
-      <div style={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#07070f" }}>
-        <Loader2 size={24} color="rgba(240,160,48,0.6)" style={{ animation: "spin 1s linear infinite" }} />
+      <div style={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
+        <Loader2 size={24} color="rgb(var(--amber-rgb) / 0.6)" style={{ animation: "spin 1s linear infinite" }} />
       </div>
     );
   }
@@ -66,7 +67,7 @@ export default function AppPage() {
   };
 
   return (
-    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", background: "#07070f" }}>
+    <div style={{ height: "100dvh", display: "flex", flexDirection: "column", background: "var(--bg)" }}>
 
       {/* ── Top Bar ─────────────────────────────────────── */}
       <motion.header
@@ -79,8 +80,8 @@ export default function AppPage() {
           alignItems: "center",
           padding: "0 16px",
           gap: 12,
-          background: "rgba(10,10,20,0.96)",
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
+          background: "rgb(var(--panel) / 0.96)",
+          borderBottom: "1px solid rgb(var(--fg) / calc(0.07 * var(--fg-k)))",
           backdropFilter: "blur(24px)",
           flexShrink: 0,
           zIndex: 40,
@@ -88,13 +89,13 @@ export default function AppPage() {
       >
         {/* Logo */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginRight: 8 }}>
-          <Network size={16} color="#f0a030" />
+          <Network size={16} color="var(--amber)" />
           <span style={{
             fontFamily: "var(--font-fraunces)",
             fontSize: 18,
             fontWeight: 500,
             fontStyle: "italic",
-            color: "#e2e2f0",
+            color: "var(--text)",
             letterSpacing: "-0.02em",
           }}>
             PocketLinks
@@ -113,9 +114,9 @@ export default function AppPage() {
                 style={{
                   fontSize: 11,
                   fontFamily: "var(--font-dm-mono)",
-                  color: active ? d.color : "rgba(255,255,255,0.3)",
-                  background: active ? `${d.color}18` : "rgba(255,255,255,0.04)",
-                  border: `1px solid ${active ? d.color + "44" : "rgba(255,255,255,0.07)"}`,
+                  color: active ? `color-mix(in srgb, ${d.color} var(--ink), #000)` : "rgb(var(--fg) / calc(0.3 * var(--fg-k)))",
+                  background: active ? `${d.color}18` : "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+                  border: `1px solid ${active ? d.color + "44" : "rgb(var(--fg) / calc(0.07 * var(--fg-k)))"}`,
                   borderRadius: 20,
                   padding: "4px 10px",
                   cursor: "pointer",
@@ -137,13 +138,13 @@ export default function AppPage() {
           display: "flex",
           alignItems: "center",
           gap: 8,
-          background: "rgba(255,255,255,0.04)",
-          border: "1px solid rgba(255,255,255,0.08)",
+          background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+          border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
           borderRadius: 8,
           padding: "6px 12px",
           width: 200,
         }}>
-          <Search size={13} color="rgba(255,255,255,0.25)" />
+          <Search size={13} color="rgb(var(--fg) / calc(0.25 * var(--fg-k)))" />
           <input
             placeholder="Search links..."
             style={{
@@ -151,7 +152,7 @@ export default function AppPage() {
               border: "none",
               outline: "none",
               fontSize: 12,
-              color: "#e2e2f0",
+              color: "var(--text)",
               fontFamily: "var(--font-dm-mono)",
               width: "100%",
             }}
@@ -168,10 +169,10 @@ export default function AppPage() {
             alignItems: "center",
             gap: 6,
             padding: "7px 14px",
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+            border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             borderRadius: 8,
-            color: "rgba(255,255,255,0.4)",
+            color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
             fontSize: 12,
             fontFamily: "var(--font-syne)",
             fontWeight: 600,
@@ -193,10 +194,10 @@ export default function AppPage() {
             alignItems: "center",
             gap: 6,
             padding: "7px 14px",
-            background: "rgba(240,160,48,0.15)",
-            border: "1px solid rgba(240,160,48,0.35)",
+            background: "rgb(var(--amber-rgb) / 0.15)",
+            border: "1px solid rgb(var(--amber-rgb) / 0.35)",
             borderRadius: 8,
-            color: "#f0a030",
+            color: "var(--amber)",
             fontSize: 12,
             fontFamily: "var(--font-syne)",
             fontWeight: 600,
@@ -213,8 +214,8 @@ export default function AppPage() {
             display: "flex",
             alignItems: "center",
             gap: 7,
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+            border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             borderRadius: 8,
             padding: "5px 10px",
           }}>
@@ -222,15 +223,15 @@ export default function AppPage() {
               width: 20,
               height: 20,
               borderRadius: "50%",
-              background: "rgba(240,160,48,0.2)",
-              border: "1px solid rgba(240,160,48,0.4)",
+              background: "rgb(var(--amber-rgb) / 0.2)",
+              border: "1px solid rgb(var(--amber-rgb) / 0.4)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: 10,
               fontFamily: "var(--font-syne)",
               fontWeight: 700,
-              color: "#f0a030",
+              color: "var(--amber)",
               flexShrink: 0,
             }}>
               {user.email[0].toUpperCase()}
@@ -238,7 +239,7 @@ export default function AppPage() {
             <span style={{
               fontSize: 12,
               fontFamily: "var(--font-dm-mono)",
-              color: "rgba(255,255,255,0.55)",
+              color: "rgb(var(--fg) / calc(0.55 * var(--fg-k)))",
               maxWidth: 150,
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -250,14 +251,15 @@ export default function AppPage() {
         )}
 
         {/* Logout */}
+        <ThemeToggle />
         <button
           onClick={handleLogout}
           style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.07)",
+            background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+            border: "1px solid rgb(var(--fg) / calc(0.07 * var(--fg-k)))",
             borderRadius: 8,
             padding: "7px 10px",
-            color: "rgba(255,255,255,0.3)",
+            color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -280,8 +282,8 @@ export default function AppPage() {
             display: "flex", alignItems: "center", justifyContent: "center",
             flexDirection: "column", gap: 12,
           }}>
-            <Loader2 size={24} color="rgba(240,160,48,0.6)" style={{ animation: "spin 1s linear infinite" }} />
-            <span style={{ fontSize: 12, fontFamily: "var(--font-dm-mono)", color: "rgba(255,255,255,0.2)" }}>
+            <Loader2 size={24} color="rgb(var(--amber-rgb) / 0.6)" style={{ animation: "spin 1s linear infinite" }} />
+            <span style={{ fontSize: 12, fontFamily: "var(--font-dm-mono)", color: "rgb(var(--fg) / calc(0.2 * var(--fg-k)))" }}>
               Loading your graph...
             </span>
           </div>
@@ -296,13 +298,13 @@ export default function AppPage() {
             bottom: 16,
             left: "50%",
             transform: "translateX(-50%)",
-            background: "rgba(14,14,26,0.85)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--panel) / 0.85)",
+            border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             borderRadius: 20,
             padding: "5px 14px",
             fontSize: 11,
             fontFamily: "var(--font-dm-mono)",
-            color: "rgba(255,255,255,0.3)",
+            color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))",
             backdropFilter: "blur(12px)",
             pointerEvents: "none",
             zIndex: 10,

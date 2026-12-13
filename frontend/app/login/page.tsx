@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { authClient } from "@/lib/api";
 
 function FloatingNodes() {
@@ -32,7 +33,7 @@ function FloatingNodes() {
           <motion.line
             key={i}
             x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
-            stroke="rgba(255,255,255,0.06)"
+            stroke="rgb(var(--fg) / calc(0.06 * var(--fg-k)))"
             strokeWidth={1}
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 0.5, 0.3] }}
@@ -58,7 +59,7 @@ function FloatingNodes() {
       ))}
       <div style={{
         position: "absolute", inset: 0,
-        background: "radial-gradient(ellipse at center, transparent 30%, #07070f 75%)",
+        background: "radial-gradient(ellipse at center, transparent 40%, var(--bg) 100%)",
       }} />
     </div>
   );
@@ -109,22 +110,22 @@ export default function LoginPage() {
 
   if (isCheckingAuth) {
     return (
-      <div style={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "#07070f" }}>
-        <Loader2 size={24} color="rgba(240,160,48,0.6)" style={{ animation: "spin 1s linear infinite" }} />
+      <div style={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
+        <Loader2 size={24} color="rgb(var(--amber-rgb) / 0.6)" style={{ animation: "spin 1s linear infinite" }} />
       </div>
     );
   }
 
   return (
-    <div style={{
+    <div className="grid-bg" style={{
       height: "100dvh",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      background: "#07070f",
       position: "relative",
     }}>
       <FloatingNodes />
+      <ThemeToggle style={{ position: "absolute", top: 16, right: 16, zIndex: 10 }} />
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
@@ -134,15 +135,15 @@ export default function LoginPage() {
           position: "relative",
           zIndex: 10,
           width: 400,
-          background: "rgba(12,12,22,0.92)",
-          border: "1px solid rgba(255,255,255,0.1)",
+          background: "rgb(var(--panel) / 0.92)",
+          border: "1px solid rgb(var(--fg) / calc(0.1 * var(--fg-k)))",
           borderRadius: 18,
           backdropFilter: "blur(32px)",
-          boxShadow: "0 32px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04)",
+          boxShadow: "0 32px 80px rgb(0 0 0 / calc(0.8 * var(--shadow-k))), 0 0 0 1px rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
           overflow: "hidden",
         }}
       >
-        <div style={{ height: 2, background: "linear-gradient(90deg, transparent, #f0a030, #f0a030aa, transparent)" }} />
+        <div style={{ height: 2, background: "linear-gradient(90deg, transparent, #f0a030, rgb(var(--amber-rgb) / 0.67), transparent)" }} />
 
         <div style={{ padding: "28px 28px 32px" }}>
           <div style={{ marginBottom: 28, textAlign: "center" }}>
@@ -155,21 +156,21 @@ export default function LoginPage() {
                 fontSize: 32,
                 fontWeight: 500,
                 fontStyle: "italic",
-                color: "#e2e2f0",
+                color: "var(--text)",
                 letterSpacing: "-0.02em",
                 marginBottom: 6,
               }}
             >
               PocketLinks
             </motion.h1>
-            <p style={{ fontSize: 12, fontFamily: "var(--font-dm-mono)", color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+            <p style={{ fontSize: 12, fontFamily: "var(--font-dm-mono)", color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))", letterSpacing: "0.1em", textTransform: "uppercase" }}>
               Your knowledge graph
             </p>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {error && (
-              <div role="alert" style={{ fontSize: 11, color: "#f87171", fontFamily: "var(--font-dm-mono)", padding: "7px 10px", background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.2)", borderRadius: 8 }}>
+              <div role="alert" style={{ fontSize: 11, color: "var(--red)", fontFamily: "var(--font-dm-mono)", padding: "7px 10px", background: "rgb(var(--red-rgb) / 0.08)", border: "1px solid rgb(var(--red-rgb) / 0.2)", borderRadius: 8 }}>
                 {error}
               </div>
             )}
@@ -184,10 +185,10 @@ export default function LoginPage() {
                 whileTap={{ scale: 0.99 }}
                 style={{
                   padding: "12px",
-                  background: "rgba(240,160,48,0.15)",
-                  border: "1px solid rgba(240,160,48,0.35)",
+                  background: "rgb(var(--amber-rgb) / 0.15)",
+                  border: "1px solid rgb(var(--amber-rgb) / 0.35)",
                   borderRadius: 10,
-                  color: "#f0a030",
+                  color: "var(--amber)",
                   fontSize: 13,
                   fontFamily: "var(--font-syne)",
                   fontWeight: 700,

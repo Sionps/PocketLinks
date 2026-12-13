@@ -96,12 +96,12 @@ export function EditLinkModal() {
 
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    background: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.08)",
+    background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+    border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
     borderRadius: 8,
     padding: "9px 12px",
     fontSize: 13,
-    color: "#e2e2f0",
+    color: "var(--text)",
     fontFamily: "var(--font-dm-mono)",
     outline: "none",
     boxSizing: "border-box",
@@ -119,7 +119,7 @@ export function EditLinkModal() {
             onClick={closeEditModal}
             style={{
               position: "fixed", inset: 0,
-              background: "rgba(0,0,0,0.6)",
+              background: "rgb(0 0 0 / calc(0.6 * var(--shadow-k)))",
               backdropFilter: "blur(4px)",
               zIndex: 100,
             }}
@@ -140,17 +140,17 @@ export function EditLinkModal() {
                 width: 480,
                 maxHeight: "90vh",
                 overflowY: "auto",
-                background: "rgba(12,12,22,0.98)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgb(var(--panel) / 0.98)",
+                border: "1px solid rgb(var(--fg) / calc(0.1 * var(--fg-k)))",
                 borderRadius: 14,
                 backdropFilter: "blur(24px)",
-                boxShadow: "0 24px 80px rgba(0,0,0,0.8)",
+                boxShadow: "0 24px 80px rgb(0 0 0 / calc(0.8 * var(--shadow-k)))",
               }}
             >
               {/* Header */}
             <div style={{
               padding: "18px 20px 14px",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
+              borderBottom: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -158,7 +158,7 @@ export function EditLinkModal() {
               <h2 style={{
                 fontFamily: "var(--font-fraunces)",
                 fontSize: 18,
-                color: "#e2e2f0",
+                color: "var(--text)",
                 fontStyle: "italic",
                 fontWeight: 500,
               }}>
@@ -167,10 +167,10 @@ export function EditLinkModal() {
               <button
                 onClick={closeEditModal}
                 style={{
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                   border: "none", borderRadius: 6,
                   padding: "4px 8px",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
                   cursor: "pointer",
                 }}
               >
@@ -215,9 +215,9 @@ export function EditLinkModal() {
                         <button key={n.id} type="button" onClick={() => toggleTag(n.id)}
                           style={{
                             fontSize: 11, fontFamily: "var(--font-dm-mono)",
-                            color: selected ? d.color : "rgba(255,255,255,0.35)",
-                            background: selected ? `${d.color}15` : "rgba(255,255,255,0.04)",
-                            border: `1px solid ${selected ? d.color + "55" : "rgba(255,255,255,0.08)"}`,
+                            color: selected ? `color-mix(in srgb, ${d.color} var(--ink), #000)` : "rgb(var(--fg) / calc(0.35 * var(--fg-k)))",
+                            background: selected ? `${d.color}15` : "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+                            border: `1px solid ${selected ? d.color + "55" : "rgb(var(--fg) / calc(0.08 * var(--fg-k)))"}`,
                             borderRadius: 4, padding: "4px 9px", cursor: "pointer",
                             transition: "all 0.12s ease",
                           }}>
@@ -230,7 +230,7 @@ export function EditLinkModal() {
                 <input style={inputStyle} placeholder="New tags: design, tools, ref..."
                   value={form.newTagsInput}
                   onChange={(e) => setForm((f) => ({ ...f, newTagsInput: e.target.value }))} />
-                <span style={{ fontSize: 10, color: "rgba(255,255,255,0.2)", fontFamily: "var(--font-dm-mono)", marginTop: 4 }}>
+                <span style={{ fontSize: 10, color: "rgb(var(--fg) / calc(0.2 * var(--fg-k)))", fontFamily: "var(--font-dm-mono)", marginTop: 4 }}>
                   Comma-separated. New tags created automatically.
                 </span>
               </Field>
@@ -243,9 +243,9 @@ export function EditLinkModal() {
 
               {error && (
                 <div style={{
-                  fontSize: 11, color: "#f87171", fontFamily: "var(--font-dm-mono)",
-                  padding: "6px 10px", background: "rgba(248,113,113,0.08)",
-                  borderRadius: 6, border: "1px solid rgba(248,113,113,0.2)",
+                  fontSize: 11, color: "var(--red)", fontFamily: "var(--font-dm-mono)",
+                  padding: "6px 10px", background: "rgb(var(--red-rgb) / 0.08)",
+                  borderRadius: 6, border: "1px solid rgb(var(--red-rgb) / 0.2)",
                 }}>
                   {error}
                 </div>
@@ -253,9 +253,9 @@ export function EditLinkModal() {
 
               <button type="submit" disabled={loading} style={{
                 marginTop: 4, padding: "10px",
-                background: loading ? "rgba(240,160,48,0.08)" : "rgba(240,160,48,0.15)",
-                border: "1px solid rgba(240,160,48,0.35)", borderRadius: 8,
-                color: "#f0a030", fontSize: 13, fontFamily: "var(--font-syne)",
+                background: loading ? "rgb(var(--amber-rgb) / 0.08)" : "rgb(var(--amber-rgb) / 0.15)",
+                border: "1px solid rgb(var(--amber-rgb) / 0.35)", borderRadius: 8,
+                color: "var(--amber)", fontSize: 13, fontFamily: "var(--font-syne)",
                 fontWeight: 600, cursor: loading ? "not-allowed" : "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 gap: 6, transition: "all 0.15s ease",
@@ -277,7 +277,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label style={{
         fontSize: 10, fontFamily: "var(--font-dm-mono)",
-        color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", textTransform: "uppercase",
+        color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))", letterSpacing: "0.1em", textTransform: "uppercase",
       }}>
         {label}
       </label>

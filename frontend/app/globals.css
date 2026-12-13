@@ -2,14 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colours are used as rgb(var(--fg) / calc(alpha * var(--fg-k))): --fg-k and --shadow-k
+   let light mode strengthen faint text/borders and soften shadows. */
 :root {
-  --bg: #07070f;
-  --surface: #0e0e1a;
-  --surface-2: #15152a;
-  --border: rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+  --bg: #070b1c;
+  --bg-rgb: 7 11 28;
+  --panel: 14 17 34;
   --text: #e2e2f0;
-  --text-muted: #6c6c8a;
+  --fg: 255 255 255;
+  --fg-k: 1;
+  --shadow-k: 1;
+  --ink: 100%; /* light mode darkens tag/status text by mixing in black */
   --amber: #f0a030;
+  --amber-rgb: 240 160 48;
+  --red: #f87171;
+  --red-rgb: 248 113 113;
+  --grid-line: rgb(96 128 255 / 0.16);
+  --grid-dot: rgb(140 170 255 / 0.55);
+  --canvas-glow: radial-gradient(90% 80% at 75% 70%, rgb(34 56 150 / 0.45), transparent 70%);
+  --grid-mask: radial-gradient(130% 130% at 75% 70%, #000 30%, rgb(0 0 0 / 0.35) 100%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-rgb: 255 255 255;
+  --panel: 255 255 255;
+  --text: #16162a;
+  --fg: 22 22 42;
+  --fg-k: 2;
+  --shadow-k: 0.18;
+  --ink: 65%;
+  --amber: #a15c07;
+  --amber-rgb: 161 92 7;
+  --red: #c62828;
+  --red-rgb: 198 40 40;
+  --grid-line: rgb(40 48 80 / 0.22);
+  --grid-dot: rgb(40 48 80 / 0.3);
+  --canvas-glow: none;
+  --grid-mask: radial-gradient(ellipse at center, #000 25%, rgb(0 0 0 / 0.2) 100%);
 }
 
 * {
@@ -30,40 +62,40 @@ body {
 .react-flow__controls-button {
   background: transparent !important;
   border: none !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  color: rgba(255, 255, 255, 0.4) !important;
-  fill: rgba(255, 255, 255, 0.4) !important;
+  border-bottom: 1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k))) !important;
+  color: rgb(var(--fg) / calc(0.4 * var(--fg-k))) !important;
+  fill: rgb(var(--fg) / calc(0.4 * var(--fg-k))) !important;
 }
 .react-flow__controls-button:hover {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgb(var(--fg) / calc(0.05 * var(--fg-k))) !important;
 }
 .react-flow__controls-button svg {
-  fill: rgba(255, 255, 255, 0.4);
+  fill: rgb(var(--fg) / calc(0.4 * var(--fg-k)));
 }
 .react-flow__edge-path {
-  stroke: rgba(255, 255, 255, 0.12);
+  stroke: rgb(var(--fg) / calc(0.12 * var(--fg-k)));
 }
 .react-flow__edge.selected .react-flow__edge-path,
 .react-flow__edge:hover .react-flow__edge-path {
-  stroke: rgba(240, 160, 48, 0.5) !important;
+  stroke: rgb(var(--amber-rgb) / 0.5) !important;
   stroke-width: 1.5px !important;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--fg) / calc(0.1 * var(--fg-k))); border-radius: 4px; }
 
 /* Input focus */
 input:focus, select:focus, textarea:focus {
-  border-color: rgba(240, 160, 48, 0.4) !important;
-  box-shadow: 0 0 0 2px rgba(240, 160, 48, 0.08) !important;
+  border-color: rgb(var(--amber-rgb) / 0.4) !important;
+  box-shadow: 0 0 0 2px rgb(var(--amber-rgb) / 0.08) !important;
 }
 
 /* Dark select options */
 select option {
-  background: #0c0c16;
-  color: #e2e2f0;
+  background: rgb(var(--panel));
+  color: var(--text);
 }
 
 @keyframes pulse {
@@ -75,3 +107,33 @@ select option {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+
+/* Grid background: React Flow draws it on the canvas, .grid-bg draws it elsewhere. */
+.canvas { background: var(--canvas-glow), var(--bg); }
+.canvas .react-flow__background { mask-image: var(--grid-mask); }
+.grid-bg {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    var(--canvas-glow);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgb(var(--fg) / calc(0.04 * var(--fg-k)));
+  border: 1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)));
+  color: rgb(var(--fg) / calc(0.45 * var(--fg-k)));
+}
+.theme-toggle .only-light,
+:root[data-theme="light"] .theme-toggle .only-dark { display: none; }
+:root[data-theme="light"] .theme-toggle .only-light { display: block; }
+
+header button { white-space: nowrap; }

@@ -37,8 +37,8 @@ export function NodeDetailPanel() {
             position: "fixed",
             top: 64, right: 0, bottom: 0,
             width: 320,
-            background: "rgba(10,10,20,0.96)",
-            borderLeft: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--panel) / 0.96)",
+            borderLeft: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             backdropFilter: "blur(24px)",
             zIndex: 50,
             display: "flex",
@@ -49,7 +49,7 @@ export function NodeDetailPanel() {
           {/* Header */}
           <div style={{
             padding: "20px 20px 16px",
-            borderBottom: "1px solid rgba(255,255,255,0.06)",
+            borderBottom: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
@@ -59,7 +59,7 @@ export function NodeDetailPanel() {
               fontFamily: "var(--font-fraunces)",
               fontSize: 18,
               fontWeight: 500,
-              color: "#e2e2f0",
+              color: "var(--text)",
               lineHeight: 1.3,
               fontStyle: "italic",
             }}>
@@ -71,10 +71,10 @@ export function NodeDetailPanel() {
                 onClick={() => openEditModal(data.id)}
                 title="Edit link"
                 style={{
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                   border: "none", borderRadius: 6,
                   padding: "4px 8px",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
                   cursor: "pointer",
                 }}
               >
@@ -86,10 +86,10 @@ export function NodeDetailPanel() {
                 onClick={() => setShowDeleteConfirm(true)}
                 title="Delete link"
                 style={{
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                   border: "none", borderRadius: 6,
                   padding: "4px 8px",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
                   cursor: "pointer",
                 }}
               >
@@ -100,10 +100,10 @@ export function NodeDetailPanel() {
               <button
                 onClick={() => setSelectedNode(null)}
                 style={{
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                   border: "none", borderRadius: 6,
                   padding: "4px 8px",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
                   cursor: "pointer",
                 }}
               >
@@ -115,8 +115,8 @@ export function NodeDetailPanel() {
           {showDeleteConfirm && (
             <div style={{
               padding: "10px 20px",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
-              background: "rgba(248,113,113,0.04)",
+              borderBottom: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
+              background: "rgb(var(--red-rgb) / 0.04)",
               display: "flex",
               alignItems: "center",
               gap: 8,
@@ -124,7 +124,7 @@ export function NodeDetailPanel() {
               <span style={{
                 fontSize: 11,
                 fontFamily: "var(--font-dm-mono)",
-                color: "rgba(248,113,113,0.7)",
+                color: "rgb(var(--red-rgb) / 0.7)",
                 flex: 1,
               }}>
                 Delete this link? This can&#39;t be undone.
@@ -132,10 +132,10 @@ export function NodeDetailPanel() {
               <button
                 onClick={() => setShowDeleteConfirm(false)}
                 style={{
-                  background: "rgba(255,255,255,0.06)",
+                  background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                   border: "none", borderRadius: 6,
                   padding: "4px 10px",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))",
                   fontSize: 11,
                   fontFamily: "var(--font-dm-mono)",
                   cursor: "pointer",
@@ -155,11 +155,11 @@ export function NodeDetailPanel() {
                   }
                 }}
                 style={{
-                  background: "rgba(248,113,113,0.12)",
-                  border: "1px solid rgba(248,113,113,0.3)",
+                  background: "rgb(var(--red-rgb) / 0.12)",
+                  border: "1px solid rgb(var(--red-rgb) / 0.3)",
                   borderRadius: 6,
                   padding: "4px 10px",
-                  color: "#f87171",
+                  color: "var(--red)",
                   fontSize: 11,
                   fontFamily: "var(--font-dm-mono)",
                   cursor: isDeleting ? "not-allowed" : "pointer",
@@ -211,9 +211,9 @@ export function NodeDetailPanel() {
                       flex: 1,
                       padding: "6px 4px",
                       borderRadius: 6,
-                      border: `1px solid ${data.status === s.value ? s.color + "55" : "rgba(255,255,255,0.07)"}`,
-                      background: data.status === s.value ? `${s.color}18` : "rgba(255,255,255,0.03)",
-                      color: data.status === s.value ? s.color : "rgba(255,255,255,0.3)",
+                      border: `1px solid ${data.status === s.value ? s.color + "55" : "rgb(var(--fg) / calc(0.07 * var(--fg-k)))"}`,
+                      background: data.status === s.value ? `${s.color}18` : "rgb(var(--fg) / calc(0.03 * var(--fg-k)))",
+                      color: data.status === s.value ? `color-mix(in srgb, ${s.color} var(--ink), #000)` : "rgb(var(--fg) / calc(0.3 * var(--fg-k)))",
                       fontSize: 10,
                       fontFamily: "var(--font-dm-mono)",
                       cursor: "pointer",
@@ -224,12 +224,12 @@ export function NodeDetailPanel() {
                       gap: 4,
                     }}
                   >
-                    <span style={{ width: 5, height: 5, borderRadius: "50%", background: data.status === s.value ? s.color : "rgba(255,255,255,0.15)", flexShrink: 0 }} />
+                    <span style={{ width: 5, height: 5, borderRadius: "50%", background: data.status === s.value ? s.color : "rgb(var(--fg) / calc(0.15 * var(--fg-k)))", flexShrink: 0 }} />
                     {s.label}
                   </button>
                 ))}
               </div>
-              <div style={{ marginTop: 6, fontSize: 10, fontFamily: "var(--font-dm-mono)", color: "rgba(255,255,255,0.2)" }}>
+              <div style={{ marginTop: 6, fontSize: 10, fontFamily: "var(--font-dm-mono)", color: "rgb(var(--fg) / calc(0.2 * var(--fg-k)))" }}>
                 Saved {data.createdAt}
               </div>
             </div>
@@ -245,9 +245,9 @@ export function NodeDetailPanel() {
                       style={{
                         fontSize: 11,
                         fontFamily: "var(--font-dm-mono)",
-                        color: "#f0a030",
-                        background: "rgba(240,160,48,0.10)",
-                        border: "1px solid rgba(240,160,48,0.25)",
+                        color: "var(--amber)",
+                        background: "rgb(var(--amber-rgb) / 0.10)",
+                        border: "1px solid rgb(var(--amber-rgb) / 0.25)",
                         borderRadius: 4,
                         padding: "3px 8px",
                       }}
@@ -266,12 +266,12 @@ export function NodeDetailPanel() {
                 <p style={{
                   marginTop: 6,
                   fontSize: 12,
-                  color: "rgba(255,255,255,0.5)",
+                  color: "rgb(var(--fg) / calc(0.5 * var(--fg-k)))",
                   lineHeight: 1.6,
                   padding: "8px 10px",
-                  background: "rgba(255,255,255,0.03)",
+                  background: "rgb(var(--fg) / calc(0.03 * var(--fg-k)))",
                   borderRadius: 6,
-                  border: "1px solid rgba(255,255,255,0.06)",
+                  border: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
                 }}>
                   {data.note}
                 </p>
@@ -281,14 +281,14 @@ export function NodeDetailPanel() {
             {/* Platform */}
             <div style={{
               padding: "10px 12px",
-              background: "rgba(255,255,255,0.03)",
+              background: "rgb(var(--fg) / calc(0.03 * var(--fg-k)))",
               borderRadius: 6,
-              border: "1px solid rgba(255,255,255,0.06)",
+              border: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
             }}>
-              <span style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", fontFamily: "var(--font-dm-mono)" }}>Platform</span>
+              <span style={{ fontSize: 11, color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))", fontFamily: "var(--font-dm-mono)" }}>Platform</span>
               <span style={{ fontSize: 11, color: statusColor, fontFamily: "var(--font-dm-mono)" }}>{data.platform}</span>
             </div>
 
@@ -303,10 +303,10 @@ export function NodeDetailPanel() {
                 justifyContent: "center",
                 gap: 8,
                 padding: "10px",
-                background: "rgba(240,160,48,0.1)",
-                border: "1px solid rgba(240,160,48,0.3)",
+                background: "rgb(var(--amber-rgb) / 0.1)",
+                border: "1px solid rgb(var(--amber-rgb) / 0.3)",
                 borderRadius: 8,
-                color: "#f0a030",
+                color: "var(--amber)",
                 fontSize: 12,
                 fontFamily: "var(--font-syne)",
                 fontWeight: 500,
@@ -327,7 +327,7 @@ export function NodeDetailPanel() {
 
 function Label({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, color: "rgba(255,255,255,0.3)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))" }}>
       {icon}
       <span style={{ fontSize: 10, fontFamily: "var(--font-dm-mono)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
         {text}

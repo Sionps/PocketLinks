@@ -27,9 +27,15 @@ export const metadata: Metadata = {
   description: "Your personal knowledge graph",
 };
 
+// Runs before first paint so a light-mode user never sees a dark flash.
+const themeScript = `var t;try{t=localStorage.getItem("pocket-theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${dmMono.variable} ${syne.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${dmMono.variable} ${syne.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body style={{ height: "100dvh", overflow: "hidden" }}>
         {children}
       </body>

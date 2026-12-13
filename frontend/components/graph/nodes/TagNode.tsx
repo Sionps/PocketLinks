@@ -30,7 +30,7 @@ export function TagNode({ data, selected }: NodeProps) {
         width: 84,
         height: 84,
         borderRadius: "50%",
-        background: `radial-gradient(circle at 35% 35%, ${d.color}28, ${d.color}10 60%, rgba(14,14,26,0.95))`,
+        background: `radial-gradient(circle at 35% 35%, ${d.color}28, ${d.color}10 60%, rgb(var(--panel) / 0.95))`,
         border: `1.5px solid ${selected ? d.color : d.color + "66"}`,
         boxShadow: selected
           ? `0 0 20px ${d.color}55, inset 0 0 20px ${d.color}11`
@@ -48,7 +48,7 @@ export function TagNode({ data, selected }: NodeProps) {
           fontSize: 12,
           fontFamily: "var(--font-dm-mono)",
           fontWeight: 500,
-          color: d.color,
+          color: `color-mix(in srgb, ${d.color} var(--ink), #000)`,
           letterSpacing: "0.04em",
           lineHeight: 1,
         }}>
@@ -57,7 +57,7 @@ export function TagNode({ data, selected }: NodeProps) {
         <span style={{
           fontSize: 10,
           fontFamily: "var(--font-dm-mono)",
-          color: `${d.color}88`,
+          color: `color-mix(in srgb, ${d.color}88 var(--ink), #000)`,
           lineHeight: 1,
         }}>
           {d.count}

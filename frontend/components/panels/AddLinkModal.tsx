@@ -63,12 +63,12 @@ export function AddLinkModal() {
 
   const inputStyle: React.CSSProperties = {
     width: "100%",
-    background: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.08)",
+    background: "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+    border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
     borderRadius: 8,
     padding: "9px 12px",
     fontSize: 13,
-    color: "#e2e2f0",
+    color: "var(--text)",
     fontFamily: "var(--font-dm-mono)",
     outline: "none",
     boxSizing: "border-box",
@@ -85,7 +85,7 @@ export function AddLinkModal() {
             onClick={() => setAddModalOpen(false)}
             style={{
               position: "fixed", inset: 0,
-              background: "rgba(0,0,0,0.6)",
+              background: "rgb(0 0 0 / calc(0.6 * var(--shadow-k)))",
               backdropFilter: "blur(4px)",
               zIndex: 100,
             }}
@@ -103,18 +103,18 @@ export function AddLinkModal() {
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
             style={{
               width: 440,
-              background: "rgba(12,12,22,0.98)",
-              border: "1px solid rgba(255,255,255,0.1)",
+              background: "rgb(var(--panel) / 0.98)",
+              border: "1px solid rgb(var(--fg) / calc(0.1 * var(--fg-k)))",
               borderRadius: 14,
               backdropFilter: "blur(24px)",
-              boxShadow: "0 24px 80px rgba(0,0,0,0.8)",
+              boxShadow: "0 24px 80px rgb(0 0 0 / calc(0.8 * var(--shadow-k)))",
               overflow: "hidden",
             }}
           >
             {/* Header */}
             <div style={{
               padding: "18px 20px 14px",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
+              borderBottom: "1px solid rgb(var(--fg) / calc(0.06 * var(--fg-k)))",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -122,7 +122,7 @@ export function AddLinkModal() {
               <h2 style={{
                 fontFamily: "var(--font-fraunces)",
                 fontSize: 18,
-                color: "#e2e2f0",
+                color: "var(--text)",
                 fontStyle: "italic",
                 fontWeight: 500,
               }}>
@@ -130,7 +130,7 @@ export function AddLinkModal() {
               </h2>
               <button
                 onClick={() => setAddModalOpen(false)}
-                style={{ background: "rgba(255,255,255,0.06)", border: "none", borderRadius: 6, padding: "4px 8px", color: "rgba(255,255,255,0.4)", cursor: "pointer" }}
+                style={{ background: "rgb(var(--fg) / calc(0.06 * var(--fg-k)))", border: "none", borderRadius: 6, padding: "4px 8px", color: "rgb(var(--fg) / calc(0.4 * var(--fg-k)))", cursor: "pointer" }}
               >
                 <X size={14} />
               </button>
@@ -182,9 +182,9 @@ export function AddLinkModal() {
                           style={{
                             fontSize: 11,
                             fontFamily: "var(--font-dm-mono)",
-                            color: selected ? d.color : "rgba(255,255,255,0.35)",
-                            background: selected ? `${d.color}15` : "rgba(255,255,255,0.04)",
-                            border: `1px solid ${selected ? d.color + "55" : "rgba(255,255,255,0.08)"}`,
+                            color: selected ? `color-mix(in srgb, ${d.color} var(--ink), #000)` : "rgb(var(--fg) / calc(0.35 * var(--fg-k)))",
+                            background: selected ? `${d.color}15` : "rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
+                            border: `1px solid ${selected ? d.color + "55" : "rgb(var(--fg) / calc(0.08 * var(--fg-k)))"}`,
                             borderRadius: 4,
                             padding: "4px 9px",
                             cursor: "pointer",
@@ -203,7 +203,7 @@ export function AddLinkModal() {
                   value={form.newTagsInput}
                   onChange={(e) => setForm((f) => ({ ...f, newTagsInput: e.target.value }))}
                 />
-                <span style={{ fontSize: 10, color: "rgba(255,255,255,0.2)", fontFamily: "var(--font-dm-mono)" }}>
+                <span style={{ fontSize: 10, color: "rgb(var(--fg) / calc(0.2 * var(--fg-k)))", fontFamily: "var(--font-dm-mono)" }}>
                   Comma-separated. New tags created automatically.
                 </span>
               </Field>
@@ -218,7 +218,7 @@ export function AddLinkModal() {
               </Field>
 
               {error && (
-                <div style={{ fontSize: 11, color: "#f87171", fontFamily: "var(--font-dm-mono)", padding: "6px 10px", background: "rgba(248,113,113,0.08)", borderRadius: 6, border: "1px solid rgba(248,113,113,0.2)" }}>
+                <div style={{ fontSize: 11, color: "var(--red)", fontFamily: "var(--font-dm-mono)", padding: "6px 10px", background: "rgb(var(--red-rgb) / 0.08)", borderRadius: 6, border: "1px solid rgb(var(--red-rgb) / 0.2)" }}>
                   {error}
                 </div>
               )}
@@ -229,10 +229,10 @@ export function AddLinkModal() {
                 style={{
                   marginTop: 4,
                   padding: "10px",
-                  background: loading ? "rgba(240,160,48,0.08)" : "rgba(240,160,48,0.15)",
-                  border: "1px solid rgba(240,160,48,0.35)",
+                  background: loading ? "rgb(var(--amber-rgb) / 0.08)" : "rgb(var(--amber-rgb) / 0.15)",
+                  border: "1px solid rgb(var(--amber-rgb) / 0.35)",
                   borderRadius: 8,
-                  color: "#f0a030",
+                  color: "var(--amber)",
                   fontSize: 13,
                   fontFamily: "var(--font-syne)",
                   fontWeight: 600,
@@ -259,7 +259,7 @@ export function AddLinkModal() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={{ fontSize: 10, fontFamily: "var(--font-dm-mono)", color: "rgba(255,255,255,0.3)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+      <label style={{ fontSize: 10, fontFamily: "var(--font-dm-mono)", color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))", letterSpacing: "0.1em", textTransform: "uppercase" }}>
         {label}
       </label>
       {children}

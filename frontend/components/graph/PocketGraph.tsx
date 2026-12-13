@@ -16,7 +16,7 @@ import { useAppStore } from "@/lib/store";
 const nodeTypes = { link: LinkNode, tag: TagNode };
 
 const defaultEdgeOptions = {
-  style: { stroke: "rgba(255,255,255,0.12)", strokeWidth: 1 },
+  style: { stroke: "rgb(var(--fg) / calc(0.12 * var(--fg-k)))", strokeWidth: 1 },
   animated: false,
 };
 
@@ -46,7 +46,7 @@ export function PocketGraph() {
   const onPaneClick = useCallback(() => setSelectedNode(null), [setSelectedNode]);
 
   return (
-    <div style={{ width: "100%", height: "100%", background: "#07070f" }}>
+    <div className="canvas" style={{ width: "100%", height: "100%" }}>
       <ReactFlow
         nodes={displayNodes}
         edges={displayEdges}
@@ -63,23 +63,24 @@ export function PocketGraph() {
         style={{ background: "transparent" }}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={28} size={1} color="rgba(255,255,255,0.06)" />
+        <Background id="lines" variant={BackgroundVariant.Lines} gap={32} lineWidth={1} color="var(--grid-line)" />
+        <Background id="dots" variant={BackgroundVariant.Dots} gap={32} size={2} offset={-15} color="var(--grid-dot)" /* offset puts each dot on a line crossing */ />
         <Controls
           style={{
-            background: "rgba(14,14,26,0.9)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--panel) / 0.9)",
+            border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             borderRadius: 10,
             overflow: "hidden",
           }}
         />
         <MiniMap
           style={{
-            background: "rgba(14,14,26,0.9)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "rgb(var(--panel) / 0.9)",
+            border: "1px solid rgb(var(--fg) / calc(0.08 * var(--fg-k)))",
             borderRadius: 10,
           }}
-          maskColor="rgba(7,7,15,0.7)"
-          nodeColor={(n) => n.type === "tag" ? "#f0a030" : "rgba(129,140,248,0.6)"}
+          maskColor="rgb(var(--bg-rgb) / 0.7)"
+          nodeColor={(n) => n.type === "tag" ? "var(--amber)" : "rgba(129,140,248,0.6)"}
         />
       </ReactFlow>
     </div>
