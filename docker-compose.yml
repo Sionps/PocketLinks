@@ -45,8 +45,8 @@ services:
       DATABASE_SSL: "false"
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set in .env}
       BETTER_AUTH_URL: http://localhost:3000 # the frontend origin, not this service
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set in .env}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set in .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:?set in .env}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?set in .env}
       PORT: "4000"
@@ -64,6 +64,7 @@ services:
       dockerfile: Dockerfile.frontend
       args:
         BACKEND_URL: http://core-backend:4000
+        NEXT_PUBLIC_GOOGLE_LOGIN: ${NEXT_PUBLIC_GOOGLE_LOGIN:-}
     restart: unless-stopped
     ports:
       - "3000:3000"

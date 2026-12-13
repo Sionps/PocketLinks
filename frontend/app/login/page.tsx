@@ -64,11 +64,11 @@ function FloatingNodes() {
   );
 }
 
-const PROVIDERS = [
-  { id: "google", label: "Google" },
+type Provider = "google" | "github";
+const PROVIDERS: { id: Provider; label: string }[] = [
+  ...(process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1" ? [{ id: "google" as const, label: "Google" }] : []),
   { id: "github", label: "GitHub" },
-] as const;
-type Provider = (typeof PROVIDERS)[number]["id"];
+];
 
 export default function LoginPage() {
   const router = useRouter();

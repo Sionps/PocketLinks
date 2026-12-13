@@ -8,6 +8,7 @@ FROM deps AS build
 COPY . .
 # Rewrites are resolved at build time, so the backend address is a build arg.
 ARG BACKEND_URL=http://core-backend:4000
+ARG NEXT_PUBLIC_GOOGLE_LOGIN
 ENV BACKEND_URL=$BACKEND_URL NEXT_PUBLIC_API_URL=/api NEXT_TELEMETRY_DISABLED=1
 RUN bun run build
 
