@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **PocketLinks** – a personal link collection system for organizing saved resources (articles, videos, social posts, etc.) with user-defined tags.
 
-Stack: **Bun + Elysia.js** (backend) · **Next.js App Router** (frontend, not yet scaffolded) · **Prisma + PostgreSQL** · **Docker Compose**
+Stack: **Bun + Elysia.js** (backend) · **Next.js App Router** (frontend) · **Prisma + PostgreSQL** · **Docker Compose**
 
 ---
 
@@ -42,7 +42,12 @@ docker compose --profile tools up -d pgadmin
 docker compose logs -f core-backend
 ```
 
-No lint or test scripts are configured yet.
+No lint or test scripts are configured yet. The one check, for account linking and route protection, needs a migrated throwaway **local** database:
+
+```bash
+# in core-backend/
+DATABASE_URL=postgresql://... DATABASE_SSL=false bun scripts/check-auth-link.ts
+```
 
 ---
 
@@ -92,15 +97,22 @@ Core models: **User → Link** (many), **User → Tag** (many), **Link ↔ Tag**
 
 Tag names are normalized to `trim().toLowerCase()` before any DB operation. Tags are unique per `(userId, name)`.
 
-### Auth (Placeholder)
+### Auth
 
-JWT middleware is not yet implemented. Controllers currently read `userId` from the `x-user-id` header:
-
-```ts
-.derive(({ headers }) => ({ userId: headers["x-user-id"] ?? "" }))
-```
+[Better Auth](https://www.better-auth.com) with social sign-in only: GitHub, plus Google when configured. There is no email/password. Sessions live in the database, in an `httpOnly` cookie. Config and the `authGuard` plugin are in `src/lib/auth.ts`; protected controllers do `.use(authGuard)` and receive `userId`.
 
 Every service function takes `userId` as a parameter and enforces ownership — never trust userId from the request body.
+
+- `BETTER_AUTH_URL` is the **frontend** origin. The Next rewrite forwards `/api/auth/*` with the path unchanged (and strips `/api` from everything else). OAuth redirect URI: `<frontend origin>/api/auth/callback/{github,google}`.
+- Backend env: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`. Google is optional: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the backend plus `NEXT_PUBLIC_GOOGLE_LOGIN=1` on the frontend (build time).
+- Account linking stays on Better Auth's strict defaults; do not add `trustedProviders`.
+- Keep the two `node_modules/...` imports at the top of `auth.ts`. Without them the Vercel function crashes at startup, which local runs do not reproduce.
+
+---
+
+## Deployment
+
+A push to `main` makes Vercel deploy `frontend/` and `core-backend/`, without waiting for CI. The backend build runs `prisma migrate deploy`. Check which database Preview deployments use before pushing a branch that contains a migration.
 
 ---
 
@@ -109,11 +121,11 @@ Every service function takes `userId` as a parameter and enforces ownership — 
 | Module | Status |
 |--------|--------|
 | `tag` | Fully implemented (CRUD + link attachment + batch resolve) |
-| `links` | Skeleton only — stub functions, no routes |
-| `auth` | Empty |
-| `dashboard` | Empty |
-| `metadata` | Empty |
-| Frontend | Not scaffolded (Dockerfile only) |
+| `links` | CRUD implemented |
+| `auth` | Better Auth (`src/lib/auth.ts`, no module folder) |
+| `dashboard` | Not started |
+| `metadata` | Not started |
+| Frontend | Login and graph app (`/login`, `/app`) |
 
 ---
 
