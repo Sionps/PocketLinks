@@ -8,9 +8,9 @@
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
-    "@elysiajs/jwt": "^1.4.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "better-auth": "^1.7.30",
     "dotenv": "^17.4.2",
     "elysia": "latest",
     "pg": "^8.23.1"

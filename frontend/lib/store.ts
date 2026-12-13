@@ -4,12 +4,11 @@ import { Node, Edge, applyNodeChanges, applyEdgeChanges } from "@xyflow/react";
 import type { NodeChange, EdgeChange } from "@xyflow/react";
 import type { ApiTag, ApiLink, LinkStatus } from "./types";
 import {
-  setToken as setApiToken,
+  authClient,
   apiGetTags,
   apiGetLinks,
   apiCreateLink,
   apiUpdateLink,
-  apiLogout,
   apiDeleteLink,
   apiCreateTag,
   apiUpdateTag,
@@ -99,8 +98,7 @@ interface AppState {
   isTagModalOpen: boolean;
   editingTagId: string | null;
 
-  setAuth: (user: { id: string; email: string }, token: string) => void;
-  setTokenOnly: (token: string) => void;
+  setAuth: (user: { id: string; email: string }) => void;
   clearAuth: () => Promise<void>;
   loadData: () => Promise<void>;
   addLink: (data: { url: string; customName: string; platform: string; note?: string; tagNames: string[] }) => Promise<void>;
@@ -138,29 +136,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   isTagModalOpen: false,
   editingTagId: null,
 
-  setAuth: (user, token) => {
-    setApiToken(token);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("pocket-user", JSON.stringify(user));
-    }
-    set({ user, isAuthenticated: true });
-  },
-
-  setTokenOnly: (token) => {
-    setApiToken(token);
-    let user = null;
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("pocket-user");
-        user = stored ? JSON.parse(stored) : null;
-      } catch { user = null; }
-    }
-    set({ isAuthenticated: true, ...(user ? { user } : {}) });
-  },
+  setAuth: (user) => set({ user, isAuthenticated: true }),
 
   clearAuth: async () => {
-    try { await apiLogout(); } catch { /* ignore */ } finally {
-      if (typeof window !== "undefined") localStorage.removeItem("pocket-user");
+    try { await authClient.signOut(); } catch { /* ignore */ } finally {
       set({
         user: null, isAuthenticated: false,
         apiTags: [], apiLinks: [], nodes: [], edges: [],

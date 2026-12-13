@@ -15,8 +15,8 @@ flowchart LR
     A -->|"Prisma · TLS"| D[("PostgreSQL<br/>(Neon)")]
 ```
 
-- **Same-origin API proxy.** The frontend rewrites `/api/*` to the API, so the browser only talks to one origin: the refresh token lives in an `httpOnly`, `SameSite=Strict` cookie and no CORS allow-list is needed in production.
-- **Auth.** Short-lived JWT access token in memory, refresh token in the cookie. Every service function takes `userId` and enforces ownership in the query.
+- **Same-origin API proxy.** The frontend rewrites `/api/*` to the API, so the browser only talks to one origin: the session lives in an `httpOnly`, `SameSite=Lax` cookie and no CORS allow-list is needed in production.
+- **Auth.** Google and GitHub sign-in through [Better Auth](https://www.better-auth.com), with database-backed sessions. Every service function takes `userId` and enforces ownership in the query.
 - **Migrations at deploy.** `prisma migrate deploy` runs in the API build (Vercel) and as a one-shot `migrate` job (Docker Compose) before the API starts.
 
 | Layer | Stack |

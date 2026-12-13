@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
 import { AppError, type AppErrorCode } from "../../lib/errors";
-import { authMiddleware } from "../../lib/auth-middleware";
+import { authGuard } from "../../lib/auth";
 import { getLinks, getLinkById, createLink, updateLink, deleteLink } from "./service";
 import { CreateLinkBody, UpdateLinkBody, LinkParams, LinkQuery } from "./model";
 
@@ -9,15 +9,13 @@ const ERROR_STATUS: Record<AppErrorCode, number> = {
   TAG_ALREADY_EXISTS: 409,
   LINK_NOT_FOUND: 404,
   UNAUTHORIZED_ACCESS: 403,
-  INVALID_CREDENTIALS: 401,
-  EMAIL_ALREADY_EXISTS: 409,
   INVALID_TOKEN: 401,
 };
 
 const ok = <T>(data: T) => ({ data, error: null });
 
 export const linkController = new Elysia({ prefix: "/links" })
-  .use(authMiddleware)
+  .use(authGuard)
   .onError(({ error, set }) => {
     if (error instanceof AppError) {
       set.status = ERROR_STATUS[error.code];

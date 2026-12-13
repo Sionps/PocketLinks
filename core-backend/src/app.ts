@@ -1,18 +1,18 @@
 import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
-import { authController } from "./modules/auth";
+import { auth } from "./lib/auth";
 import { tagController } from "./modules/tag";
 import { linkController } from "./modules/links";
 
 export const app = new Elysia()
   .use(cors({
-    origin: ["http://localhost:3000", "https://pocket-links-two.vercel.app"],
+    origin: ["http://localhost:3000", "https://pocketlinks.vercel.app"],
     credentials: true,
     allowedHeaders: ["Content-Type", "Authorization"],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   }))
   .get("/", () => "Hello World")
-  .use(authController)
+  .mount(auth.handler)
   .use(tagController)
   .use(linkController);
 

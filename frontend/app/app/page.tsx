@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Plus, Search, Network, LogOut, Loader2, Tag } from "lucide-react";
 import { useAppStore } from "@/lib/store";
-import { apiRefresh } from "@/lib/api";
+import { authClient } from "@/lib/api";
 import { NodeDetailPanel } from "@/components/panels/NodeDetailPanel";
 import { AddLinkModal } from "@/components/panels/AddLinkModal";
 import { EditLinkModal } from "@/components/panels/EditLinkModal";
@@ -21,7 +21,7 @@ export default function AppPage() {
   const {
     setAddModalOpen, filter, setFilter,
     nodes, isAuthenticated, isLoading,
-    setTokenOnly, loadData, clearAuth,
+    setAuth, loadData, clearAuth,
     user, selectedNode, setSelectedNode, openTagModal,
   } = useAppStore();
   const router = useRouter();
@@ -30,9 +30,9 @@ export default function AppPage() {
   useEffect(() => {
     async function init() {
       if (!isAuthenticated) {
-        const token = await apiRefresh();
-        if (!token) { router.replace("/login"); return; }
-        setTokenOnly(token);
+        const { data } = await authClient.getSession();
+        if (!data) { router.replace("/login"); return; }
+        setAuth(data.user);
       }
       setIsCheckingAuth(false);
       await loadData().catch(() => {});
