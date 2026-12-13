@@ -3,6 +3,10 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { Elysia } from "elysia";
 import { prisma } from "../modules/db/prisma";
 import { AppError } from "./errors";
+// Vercel traces only the "default"/"import" file of these two, but Bun loads the "node"
+// one, so without these lines the deployed function crashes with "Cannot find module".
+import "../../node_modules/@better-auth/telemetry/dist/node.mjs";
+import "../../node_modules/@better-auth/utils/dist/password.node.mjs";
 
 // Checked here, not in server.ts: Vercel imports app.ts and never runs server.ts.
 for (const key of [
