@@ -16,7 +16,7 @@
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^25.9.12",
+    "@types/node": "^25.9.13",
     "@types/pg": "^8.23.1",
     "bun-types": "latest",
     "prisma": "^7.10.1"
