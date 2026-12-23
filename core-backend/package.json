@@ -10,13 +10,13 @@
     "@elysiajs/cors": "^1.4.3",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "better-auth": "^1.7.30",
+    "better-auth": "^1.7.31",
     "dotenv": "^17.4.2",
     "elysia": "latest",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^25.9.12",
+    "@types/node": "^25.9.13",
     "@types/pg": "^8.23.1",
     "bun-types": "latest",
     "prisma": "^7.10.1"
