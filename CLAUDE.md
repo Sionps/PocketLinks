@@ -42,9 +42,12 @@ docker compose --profile tools up -d pgadmin
 docker compose logs -f core-backend
 ```
 
-No lint or test scripts are configured yet. The one check, for account linking and route protection, needs a migrated throwaway **local** database:
+No lint or test scripts are configured yet. There are two checks; the backend one covers account linking and route protection and needs a migrated throwaway **local** database:
 
 ```bash
+# in frontend/: graph layout and link helpers
+bun lib/check.ts
+
 # in core-backend/
 DATABASE_URL=postgresql://... DATABASE_SSL=false bun scripts/check-auth-link.ts
 ```

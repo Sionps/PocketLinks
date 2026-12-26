@@ -23,21 +23,3 @@ export interface ApiLink {
   updatedAt: string;
   tags: ApiTag[];
 }
-
-// React Flow node data shapes
-export interface TagData {
-  name: string;
-  color: string;
-  count: number;
-}
-
-export interface LinkData {
-  id: string;
-  url: string;
-  customName: string;
-  platform: Platform;
-  status: LinkStatus;
-  note?: string | null;
-  createdAt: string;
-  tags: { id: string; name: string }[];
-}
