@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, DM_Mono, Syne } from "next/font/google";
+import { Fraunces, DM_Mono, IBM_Plex_Sans_Thai, IBM_Plex_Sans_Thai_Looped, Syne } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -22,6 +22,21 @@ const syne = Syne({
   display: "swap",
 });
 
+// Syne and DM Mono have no Thai glyphs; these two cover Thai headings and reading text.
+const thaiHeading = IBM_Plex_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["600", "700"],
+  variable: "--font-thai-heading",
+  display: "swap",
+});
+
+const body = IBM_Plex_Sans_Thai_Looped({
+  subsets: ["thai", "latin"],
+  weight: ["400", "600"],
+  variable: "--font-body",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "PocketLinks",
   description: "Your personal knowledge graph",
@@ -32,7 +47,7 @@ const themeScript = `var t;try{t=localStorage.getItem("pocket-theme")}catch(e){}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${dmMono.variable} ${syne.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${fraunces.variable} ${dmMono.variable} ${syne.variable} ${thaiHeading.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

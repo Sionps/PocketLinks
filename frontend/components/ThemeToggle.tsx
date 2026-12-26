@@ -12,9 +12,9 @@ export function ThemeToggle({ style }: { style?: React.CSSProperties }) {
   };
 
   return (
-    <button type="button" onClick={toggle} className="theme-toggle" style={style} aria-label="Toggle light or dark mode" title="Light / dark">
-      <Sun size={15} className="only-dark" />
-      <Moon size={15} className="only-light" />
+    <button type="button" onClick={toggle} className="btn btn-icon theme-toggle" style={style} aria-label="Toggle light or dark mode" title="Light / dark">
+      <Sun size={18} className="only-dark" />
+      <Moon size={18} className="only-light" />
     </button>
   );
 }

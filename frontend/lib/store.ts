@@ -1,8 +1,7 @@
 "use client";
 import { create } from "zustand";
-import { Node, Edge, applyNodeChanges, applyEdgeChanges } from "@xyflow/react";
-import type { NodeChange, EdgeChange } from "@xyflow/react";
 import type { ApiTag, ApiLink, LinkStatus } from "./types";
+import { arrange, place, type Positions } from "./layout";
 import {
   authClient,
   apiGetTags,
@@ -15,206 +14,142 @@ import {
   apiDeleteTag,
 } from "./api";
 
-const TAG_COLORS = ["#818cf8", "#f472b6", "#34d399", "#f0a030", "#38bdf8", "#fb923c", "#a78bfa"];
-
-function getSavedPositions(): Record<string, { x: number; y: number }> {
-  if (typeof window === "undefined") return {};
+function getSavedPositions(): Positions {
   try { return JSON.parse(localStorage.getItem("pocket-positions") ?? "{}"); }
   catch { return {}; }
 }
 
-function savePositions(pos: Record<string, { x: number; y: number }>) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem("pocket-positions", JSON.stringify(pos));
+function savePositions(pos: Positions) {
+  try { localStorage.setItem("pocket-positions", JSON.stringify({ ...getSavedPositions(), ...pos })); }
+  catch { /* storage blocked: layout lasts until reload */ }
 }
 
-function seededPos(seed: string): { x: number; y: number } {
-  let h = 0;
-  for (const c of seed) h = ((h << 5) - h + c.charCodeAt(0)) | 0;
-  const angle = (Math.abs(h) % 628318) / 100000;
-  const dist = 320 + (Math.abs(h) % 280);
-  return { x: 600 + dist * Math.cos(angle), y: 350 + dist * Math.sin(angle) };
-}
-
-function buildGraph(apiTags: ApiTag[], apiLinks: ApiLink[]): { nodes: Node[]; edges: Edge[] } {
-  const savedPos = getSavedPositions();
-  const total = apiTags.length;
-
-  const tagNodes: Node[] = apiTags.map((tag, i) => ({
-    id: tag.id,
-    type: "tag",
-    position: savedPos[tag.id] ?? {
-      x: 600 + 220 * Math.cos((i / Math.max(total, 1)) * 2 * Math.PI - Math.PI / 2),
-      y: 350 + 220 * Math.sin((i / Math.max(total, 1)) * 2 * Math.PI - Math.PI / 2),
-    },
-    data: {
-      name: tag.name,
-      color: TAG_COLORS[i % TAG_COLORS.length],
-      count: apiLinks.filter((l) => l.tags.some((t) => t.id === tag.id)).length,
-    } as unknown as Record<string, unknown>,
-  }));
-
-  const linkNodes: Node[] = apiLinks.map((link) => ({
-    id: link.id,
-    type: "link",
-    position: savedPos[link.id] ?? seededPos(link.id),
-    data: {
-      id: link.id,
-      url: link.url,
-      customName: link.customName,
-      platform: link.platform,
-      status: link.status,
-      note: link.note,
-      createdAt: new Date(link.createdAt).toLocaleDateString(),
-      tags: link.tags.map((t) => ({ id: t.id, name: t.name })),
-    } as unknown as Record<string, unknown>,
-  }));
-
-  const edges: Edge[] = apiLinks.flatMap((link) =>
-    link.tags.map((tag) => ({
-      id: `${link.id}-${tag.id}`,
-      source: link.id,
-      target: tag.id,
-    }))
-  );
-
-  return { nodes: [...tagNodes, ...linkNodes], edges };
-}
+export type Dialog = { kind: "add"; url: string } | { kind: "edit"; link: ApiLink } | { kind: "tags" };
 
 interface AppState {
   user: { id: string; email: string } | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
-  apiTags: ApiTag[];
-  apiLinks: ApiLink[];
-  nodes: Node[];
-  edges: Edge[];
-  selectedNode: Node | null;
-  isAddModalOpen: boolean;
+  /** "ready" once data has loaded; later refreshes stay "ready". */
+  status: "loading" | "ready" | "error";
+  tags: ApiTag[];
+  links: ApiLink[];
+  positions: Positions;
+  selectedId: string | null;
+  /** The link saved last, highlighted until another is opened. */
+  freshId: string | null;
   filter: string | null;
-
-  isEditModalOpen: boolean;
-  editingLinkId: string | null;
-  isTagModalOpen: boolean;
-  editingTagId: string | null;
+  query: string;
+  dialog: Dialog | null;
+  toast: string;
 
   setAuth: (user: { id: string; email: string }) => void;
   clearAuth: () => Promise<void>;
   loadData: () => Promise<void>;
-  addLink: (data: { url: string; customName: string; platform: string; note?: string; tagNames: string[] }) => Promise<void>;
-  updateStatus: (id: string, status: LinkStatus) => Promise<void>;
-  setSelectedNode: (node: Node | null) => void;
-  setAddModalOpen: (open: boolean) => void;
-  setFilter: (tag: string | null) => void;
-  onNodesChange: (changes: NodeChange[]) => void;
-  onEdgesChange: (changes: EdgeChange[]) => void;
+  select: (id: string | null) => void;
+  toggleFilter: (tagId: string) => void;
+  setQuery: (query: string) => void;
+  clearFilters: () => void;
+  openDialog: (dialog: Dialog | null) => void;
+  notify: (message: string) => void;
+  moveNodes: (moved: Positions, done: boolean) => void;
+  tidy: () => void;
 
-  openEditModal: (linkId: string) => void;
-  closeEditModal: () => void;
-  openTagModal: (tagId?: string) => void;
-  closeTagModal: () => void;
+  addLink: (data: Parameters<typeof apiCreateLink>[0]) => Promise<void>;
+  updateLink: (id: string, data: Parameters<typeof apiUpdateLink>[1]) => Promise<void>;
+  updateStatus: (id: string, status: LinkStatus) => Promise<void>;
   deleteLink: (id: string) => Promise<void>;
-  updateLink: (id: string, data: Partial<{ url: string; customName: string; platform: string; status: string; note: string; tags: string[] }>) => Promise<void>;
   createTag: (name: string) => Promise<void>;
   updateTag: (id: string, name: string) => Promise<void>;
   deleteTag: (id: string) => Promise<void>;
 }
 
+const EMPTY = {
+  status: "loading" as const, tags: [], links: [], positions: {},
+  selectedId: null, freshId: null, filter: null, query: "", dialog: null, toast: "",
+};
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
 export const useAppStore = create<AppState>((set, get) => ({
   user: null,
   isAuthenticated: false,
-  isLoading: false,
-  apiTags: [],
-  apiLinks: [],
-  nodes: [],
-  edges: [],
-  selectedNode: null,
-  isAddModalOpen: false,
-  filter: null,
-  isEditModalOpen: false,
-  editingLinkId: null,
-  isTagModalOpen: false,
-  editingTagId: null,
+  ...EMPTY,
 
   setAuth: (user) => set({ user, isAuthenticated: true }),
 
   clearAuth: async () => {
     try { await authClient.signOut(); } catch { /* ignore */ } finally {
-      set({
-        user: null, isAuthenticated: false,
-        apiTags: [], apiLinks: [], nodes: [], edges: [],
-        selectedNode: null, filter: null,
-      });
+      set({ user: null, isAuthenticated: false, ...EMPTY });
     }
   },
 
   loadData: async () => {
-    set({ isLoading: true });
     try {
       const [tags, links] = await Promise.all([apiGetTags(), apiGetLinks()]);
-      const { nodes, edges } = buildGraph(tags, links);
-      set({ apiTags: tags, apiLinks: links, nodes, edges });
-    } finally {
-      set({ isLoading: false });
+      const positions = place(tags, links, getSavedPositions());
+      savePositions(positions);
+      set({ tags, links, positions, status: "ready" });
+    } catch (err) {
+      console.error("Loading links failed", err);
+      // Keep what is already on screen; only a failed first load is an error page.
+      if (get().status === "ready") get().notify("Couldn't refresh your links");
+      else set({ status: "error" });
     }
   },
 
-  addLink: async ({ url, customName, platform, note, tagNames }) => {
-    await apiCreateLink({ url, customName, platform, note: note || undefined, tags: tagNames });
+  select: (selectedId) => set({ selectedId, freshId: null }),
+  toggleFilter: (id) => set({ filter: get().filter === id ? null : id }),
+  setQuery: (query) => set({ query }),
+  clearFilters: () => set({ filter: null, query: "" }),
+  openDialog: (dialog) => set({ dialog }),
+
+  notify: (toast) => {
+    clearTimeout(toastTimer);
+    set({ toast });
+    toastTimer = setTimeout(() => set({ toast: "" }), 3000);
+  },
+
+  moveNodes: (moved, done) => {
+    set({ positions: { ...get().positions, ...moved } });
+    if (done) savePositions(moved);
+  },
+
+  tidy: () => {
+    const positions = arrange(get().tags, get().links);
+    savePositions(positions);
+    set({ positions });
+  },
+
+  addLink: async (data) => {
+    const { id } = await apiCreateLink(data);
     await get().loadData();
-  },
-
-  updateStatus: async (id, status) => {
-    await apiUpdateLink(id, { status });
-    const updatedLinks = get().apiLinks.map((l) => l.id === id ? { ...l, status } : l);
-    const { nodes, edges } = buildGraph(get().apiTags, updatedLinks);
-    set({ apiLinks: updatedLinks, nodes, edges });
-    const updatedNode = nodes.find((n) => n.id === id);
-    if (updatedNode && get().selectedNode?.id === id) {
-      set({ selectedNode: updatedNode });
-    }
-  },
-
-  setSelectedNode: (node) => set({ selectedNode: node }),
-  setAddModalOpen: (open) => set({ isAddModalOpen: open }),
-  setFilter: (tag) => set({ filter: tag }),
-
-  onNodesChange: (changes) => {
-    const newNodes = applyNodeChanges(changes, get().nodes);
-    const posChanges = changes.filter(
-      (c): c is NodeChange & { type: "position"; position: { x: number; y: number } } =>
-        c.type === "position" && !!(c as { position?: unknown }).position
-    );
-    if (posChanges.length > 0) {
-      const saved = getSavedPositions();
-      for (const c of posChanges) saved[c.id] = c.position;
-      savePositions(saved);
-    }
-    set({ nodes: newNodes });
-  },
-
-  onEdgesChange: (changes) => {
-    set({ edges: applyEdgeChanges(changes, get().edges) });
-  },
-
-  openEditModal: (linkId) => set({ isEditModalOpen: true, editingLinkId: linkId }),
-  closeEditModal: () => set({ isEditModalOpen: false, editingLinkId: null }),
-  openTagModal: (tagId) => set({ isTagModalOpen: true, editingTagId: tagId ?? null }),
-  closeTagModal: () => set({ isTagModalOpen: false, editingTagId: null }),
-
-  deleteLink: async (id) => {
-    await apiDeleteLink(id);
-    set({ selectedNode: null, isEditModalOpen: false, editingLinkId: null });
-    await get().loadData();
+    set({ dialog: null, selectedId: null, freshId: id, filter: null, query: "" });
+    get().notify("Link saved");
   },
 
   updateLink: async (id, data) => {
     await apiUpdateLink(id, data);
     await get().loadData();
-    const { nodes, selectedNode } = get();
-    if (selectedNode?.id === id) {
-      const updated = nodes.find((n) => n.id === id);
-      if (updated) set({ selectedNode: updated });
+    set({ dialog: null });
+    get().notify("Changes saved");
+  },
+
+  updateStatus: async (id, status) => {
+    try {
+      await apiUpdateLink(id, { status });
+      set({ links: get().links.map((l) => (l.id === id ? { ...l, status } : l)) });
+    } catch {
+      get().notify("Couldn't change the status. Try again.");
+    }
+  },
+
+  deleteLink: async (id) => {
+    try {
+      await apiDeleteLink(id);
+      set({ links: get().links.filter((l) => l.id !== id), selectedId: null });
+      get().notify("Link deleted");
+    } catch {
+      get().notify("Couldn't delete the link. Try again.");
     }
   },
 
@@ -229,8 +164,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   deleteTag: async (id) => {
-    if (get().filter === id) get().setFilter(null);
     await apiDeleteTag(id);
+    if (get().filter === id) set({ filter: null });
     await get().loadData();
   },
 }));

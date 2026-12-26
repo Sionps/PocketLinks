@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -111,7 +111,7 @@ export default function LoginPage() {
   if (isCheckingAuth) {
     return (
       <div style={{ height: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg)" }}>
-        <Loader2 size={24} color="rgb(var(--amber-rgb) / 0.6)" style={{ animation: "spin 1s linear infinite" }} />
+        <Loader2 size={24} className="spin" />
       </div>
     );
   }
@@ -124,7 +124,7 @@ export default function LoginPage() {
       justifyContent: "center",
       position: "relative",
     }}>
-      <FloatingNodes />
+      <MotionConfig reducedMotion="user"><FloatingNodes /></MotionConfig>
       <ThemeToggle style={{ position: "absolute", top: 16, right: 16, zIndex: 10 }} />
 
       <motion.div
@@ -134,17 +134,14 @@ export default function LoginPage() {
         style={{
           position: "relative",
           zIndex: 10,
-          width: 400,
-          background: "rgb(var(--panel) / 0.92)",
-          border: "1px solid rgb(var(--fg) / calc(0.1 * var(--fg-k)))",
-          borderRadius: 18,
-          backdropFilter: "blur(32px)",
-          boxShadow: "0 32px 80px rgb(0 0 0 / calc(0.8 * var(--shadow-k))), 0 0 0 1px rgb(var(--fg) / calc(0.04 * var(--fg-k)))",
-          overflow: "hidden",
+          width: "min(400px, calc(100% - 32px))",
+          background: "var(--card)",
+          border: "1px solid var(--line)",
+          borderTop: "4px solid #f5ae3d",
+          borderRadius: 16,
+          boxShadow: "0 32px 80px rgb(0 0 0 / calc(0.6 * var(--shadow-k)))",
         }}
       >
-        <div style={{ height: 2, background: "linear-gradient(90deg, transparent, #f0a030, rgb(var(--amber-rgb) / 0.67), transparent)" }} />
-
         <div style={{ padding: "28px 28px 32px" }}>
           <div style={{ marginBottom: 28, textAlign: "center" }}>
             <motion.h1
@@ -153,7 +150,7 @@ export default function LoginPage() {
               transition={{ delay: 0.15 }}
               style={{
                 fontFamily: "var(--font-fraunces)",
-                fontSize: 32,
+                fontSize: 38,
                 fontWeight: 500,
                 fontStyle: "italic",
                 color: "var(--text)",
@@ -163,46 +160,23 @@ export default function LoginPage() {
             >
               PocketLinks
             </motion.h1>
-            <p style={{ fontSize: 12, fontFamily: "var(--font-dm-mono)", color: "rgb(var(--fg) / calc(0.3 * var(--fg-k)))", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+            <p className="muted">
               Your knowledge graph
             </p>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {error && (
-              <div role="alert" style={{ fontSize: 11, color: "var(--red)", fontFamily: "var(--font-dm-mono)", padding: "7px 10px", background: "rgb(var(--red-rgb) / 0.08)", border: "1px solid rgb(var(--red-rgb) / 0.2)", borderRadius: 8 }}>
+              <div role="alert" className="error">
                 {error}
               </div>
             )}
 
             {PROVIDERS.map(({ id, label }) => (
-              <motion.button
-                key={id}
-                type="button"
-                onClick={() => signIn(id)}
-                disabled={loading !== null}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                style={{
-                  padding: "12px",
-                  background: "rgb(var(--amber-rgb) / 0.15)",
-                  border: "1px solid rgb(var(--amber-rgb) / 0.35)",
-                  borderRadius: 10,
-                  color: "var(--amber)",
-                  fontSize: 13,
-                  fontFamily: "var(--font-syne)",
-                  fontWeight: 700,
-                  cursor: loading ? "not-allowed" : "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
-                  letterSpacing: "0.04em",
-                }}
-              >
-                {loading === id && <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />}
+              <button key={id} type="button" className="btn btn-primary btn-big" onClick={() => signIn(id)} disabled={loading !== null}>
+                {loading === id && <Loader2 size={18} className="spin" />}
                 Continue with {label}
-              </motion.button>
+              </button>
             ))}
           </div>
         </div>
